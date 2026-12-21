@@ -4,7 +4,7 @@ set -euo pipefail
 # Sync Homebrew Casks and Scoop manifests from release-matrix.json (or GitHub Releases)
 # for Global (dl.svc.plus / GitHub) and CN (cn-dl.svc.plus with clean fallback),
 # build Dumb-HTTP bare git repos (homebrew/tap.git, scoop/bucket.git), and
-# optionally push to ai-workspace-lab/homebrew-tap and ai-workspace-lab/scoop-bucket.
+# optionally push to shipyard-kit/homebrew-tap and shipyard-kit/scoop-bucket.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -466,12 +466,12 @@ push_repo_files() {
 
 if [[ "$PUSH_GITHUB" == "true" ]]; then
   if [[ "$DRY_RUN" == "true" ]]; then
-    echo "[dry-run] Skipping GitHub push for ai-workspace-lab/homebrew-tap and ai-workspace-lab/scoop-bucket."
+    echo "[dry-run] Skipping GitHub push for shipyard-kit/homebrew-tap and shipyard-kit/scoop-bucket."
   else
     hb_token="${HOMEBREW_TAP_TOKEN:-}"
     sc_token="${SCOOP_BUCKET_TOKEN:-}"
-    push_repo_files "ai-workspace-lab/homebrew-tap" "$hb_token" "${OUTPUT_DIR%/}/global/homebrew/Casks" "Casks" "chore(cask): sync svc.plus casks"
-    push_repo_files "ai-workspace-lab/scoop-bucket" "$sc_token" "${OUTPUT_DIR%/}/global/scoop/bucket" "bucket" "chore(scoop): sync svc.plus manifests"
+    push_repo_files "shipyard-kit/homebrew-tap" "$hb_token" "${OUTPUT_DIR%/}/global/homebrew/Casks" "Casks" "chore(cask): sync svc.plus casks"
+    push_repo_files "shipyard-kit/scoop-bucket" "$sc_token" "${OUTPUT_DIR%/}/global/scoop/bucket" "bucket" "chore(scoop): sync svc.plus manifests"
   fi
 fi
 
