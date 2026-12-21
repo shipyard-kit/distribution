@@ -41,8 +41,8 @@ products:
     aliases:
       - xconnect-app
     category: desktop/mobile
-    repo: ai-workspace-xstream/xconnect-app
-    homepage: https://github.com/ai-workspace-xstream/xconnect-app
+    repo: shipyard-products/xconnect-app
+    homepage: https://github.com/shipyard-products/xconnect-app
     summary: Cross-platform secure connectivity and workspace client
     publisher: svc.plus
     license: Apache-2.0
@@ -148,8 +148,8 @@ products:
     id: xworkmate
     name: XWorkmate
     category: desktop/mobile
-    repo: ai-workspace-lab/xworkmate-app
-    homepage: https://github.com/ai-workspace-lab/xworkmate-app
+    repo: shipyard-products/xworkmate-app
+    homepage: https://github.com/shipyard-products/xworkmate-app
     summary: Desktop-first AI workspace shell
     publisher: ai-workspace-lab
     license: Apache-2.0
@@ -246,8 +246,8 @@ products:
     id: xconnect-one
     name: XConnect-One
     category: cli/desktop
-    repo: ai-workspace-xstream/xconnect-one
-    homepage: https://github.com/ai-workspace-xstream/xconnect-one
+    repo: shipyard-products/xconnect-one
+    homepage: https://github.com/shipyard-products/xconnect-one
     summary: Unified AI workspace CLI, desktop app, and zero-lab runtime
     publisher: svc.plus
     license: Apache-2.0
@@ -322,8 +322,8 @@ products:
     id: xconnect-gateway
     name: XConnect Gateway
     category: server/cli
-    repo: ai-workspace-xstream/xconnect-gateway
-    homepage: https://github.com/ai-workspace-xstream/xconnect-gateway
+    repo: shipyard-products/xconnect-gateway
+    homepage: https://github.com/shipyard-products/xconnect-gateway
     summary: High-performance XConnect edge gateway service
     publisher: svc.plus
     license: Apache-2.0
@@ -346,8 +346,8 @@ products:
     id: xconnect-edge-agent
     name: XConnect Edge Agent
     category: server/agent
-    repo: ai-workspace-xstream/xconnect-edge-agent
-    homepage: https://github.com/ai-workspace-xstream/xconnect-edge-agent
+    repo: shipyard-products/xconnect-edge-agent
+    homepage: https://github.com/shipyard-products/xconnect-edge-agent
     summary: Edge node runtime and Caddy control agent for XConnect
     publisher: svc.plus
     license: Apache-2.0
@@ -373,8 +373,8 @@ products:
     id: fluxgate
     name: Fluxgate
     category: server/cli
-    repo: ai-workspace-xstream/fluxgate
-    homepage: https://github.com/ai-workspace-xstream/fluxgate
+    repo: ai-workspace-infra/fluxgate
+    homepage: https://github.com/ai-workspace-infra/fluxgate
     summary: Rust-based edge traffic gateway and proxy router
     publisher: svc.plus
     license: Apache-2.0
@@ -397,8 +397,8 @@ products:
     id: xworkmate-remote-desktop
     name: XWorkmate Remote Desktop
     category: desktop/agent
-    repo: ai-desktop-lab/xworkmate-remote-desktop
-    homepage: https://github.com/ai-desktop-lab/xworkmate-remote-desktop
+    repo: shipyard-products/xworkmate-remote-desktop
+    homepage: https://github.com/shipyard-products/xworkmate-remote-desktop
     summary: Cross-platform remote desktop agent and WebRTC bridge for XWorkmate
     publisher: ai-desktop-lab
     license: Apache-2.0
