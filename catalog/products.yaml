@@ -373,8 +373,8 @@ products:
     id: fluxgate
     name: Fluxgate
     category: server/cli
-    repo: ai-workspace-infra/fluxgate
-    homepage: https://github.com/ai-workspace-infra/fluxgate
+    repo: cloud-neutral-infra/fluxgate
+    homepage: https://github.com/cloud-neutral-infra/fluxgate
     summary: Rust-based edge traffic gateway and proxy router
     publisher: svc.plus
     license: Apache-2.0
