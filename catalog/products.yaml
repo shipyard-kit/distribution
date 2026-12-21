@@ -11,11 +11,11 @@ mirrors:
       label: Global (Cloudflare R2)
       dl: https://dl.svc.plus
       repo: https://repo.svc.plus
-      homebrew_tap_repo: ai-workspace-lab/homebrew-tap
-      homebrew_tap_url: https://github.com/ai-workspace-lab/homebrew-tap.git
+      homebrew_tap_repo: shipyard-kit/homebrew-tap
+      homebrew_tap_url: https://github.com/shipyard-kit/homebrew-tap.git
       homebrew_tap_http: https://repo.svc.plus/homebrew/tap.git
-      scoop_bucket_repo: ai-workspace-lab/scoop-bucket
-      scoop_bucket_url: https://github.com/ai-workspace-lab/scoop-bucket.git
+      scoop_bucket_repo: shipyard-kit/scoop-bucket
+      scoop_bucket_url: https://github.com/shipyard-kit/scoop-bucket.git
       scoop_bucket_http: https://repo.svc.plus/scoop/bucket.git
       storage:
         provider: cloudflare-r2
@@ -24,10 +24,10 @@ mirrors:
       label: China / HK (Aliyun OSS)
       dl: https://cn-dl.svc.plus
       repo: https://cn-repo.svc.plus
-      homebrew_tap_repo: ai-workspace-lab/homebrew-tap
+      homebrew_tap_repo: shipyard-kit/homebrew-tap
       homebrew_tap_url: https://cn-repo.svc.plus/homebrew/tap.git
       homebrew_tap_http: https://cn-repo.svc.plus/homebrew/tap.git
-      scoop_bucket_repo: ai-workspace-lab/scoop-bucket
+      scoop_bucket_repo: shipyard-kit/scoop-bucket
       scoop_bucket_url: https://cn-repo.svc.plus/scoop/bucket.git
       scoop_bucket_http: https://cn-repo.svc.plus/scoop/bucket.git
       storage:
@@ -82,7 +82,7 @@ products:
           - xconnect-*.x86_64.rpm
           - xconnect-*.aarch64.rpm
       homebrew:
-        tap: ai-workspace-lab/homebrew-tap
+        tap: shipyard-kit/homebrew-tap
         tap_alias: svc-plus/tap
         cask_name: xconnect
         app_name: XConnect.app
@@ -95,7 +95,7 @@ products:
           - ~/Library/Preferences/plus.svc.xconnect.plist
           - ~/Library/Saved Application State/plus.svc.xconnect.savedState
       scoop:
-        bucket: ai-workspace-lab/scoop-bucket
+        bucket: shipyard-kit/scoop-bucket
         bucket_alias: svc-plus
         manifest_name: xconnect
         asset_patterns:
@@ -151,7 +151,7 @@ products:
     repo: shipyard-products/xworkmate-app
     homepage: https://github.com/shipyard-products/xworkmate-app
     summary: Desktop-first AI workspace shell
-    publisher: ai-workspace-lab
+    publisher: shipyard-products
     license: Apache-2.0
     default_channel: stable
     channels:
@@ -188,7 +188,7 @@ products:
           - xworkmate-*.aarch64.rpm
           - xworkmate-linux-aarch64.rpm
       homebrew:
-        tap: ai-workspace-lab/homebrew-tap
+        tap: shipyard-kit/homebrew-tap
         tap_alias: svc-plus/tap
         cask_name: xworkmate
         app_name: XWorkmate.app
@@ -201,7 +201,7 @@ products:
           - ~/Library/Preferences/plus.svc.xworkmate.plist
           - ~/Library/Saved Application State/plus.svc.xworkmate.savedState
       scoop:
-        bucket: ai-workspace-lab/scoop-bucket
+        bucket: shipyard-kit/scoop-bucket
         bucket_alias: svc-plus
         manifest_name: xworkmate
         asset_patterns:
@@ -216,7 +216,7 @@ products:
       winget:
         identifier: SvcPlus.XWorkmate
         moniker: xworkmate
-        publisher: ai-workspace-lab
+        publisher: shipyard-products
         installer_type: msi
         asset_patterns:
           - xworkmate-windows*.msi
@@ -281,7 +281,7 @@ products:
           - xconnect-one-*.x86_64.rpm
           - xconnect-one-*.aarch64.rpm
       homebrew:
-        tap: ai-workspace-lab/homebrew-tap
+        tap: shipyard-kit/homebrew-tap
         tap_alias: svc-plus/tap
         cask_name: xconnect-one
         app_name: XConnect-One.app
@@ -289,7 +289,7 @@ products:
           - xconnect-one-macos-arm64.dmg
           - xconnect-one-macos-amd64.dmg
       scoop:
-        bucket: ai-workspace-lab/scoop-bucket
+        bucket: shipyard-kit/scoop-bucket
         bucket_alias: svc-plus
         manifest_name: xconnect-one
         asset_patterns:
