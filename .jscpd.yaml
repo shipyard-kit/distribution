@@ -1,0 +1,54 @@
+# Analyze-only jscpd copy-paste / duplication detection template.
+# Copy to repository root as `.jscpd.yaml` (or pass via `--config`).
+# Used in Phase 2 across TypeScript/Next.js and Go services to feed the 90-day Churn hotspot score:
+#   score = log2(1 + commits_90d) * (1 + cognitive_complexity / 20 + duplicated_lines / 50)
+
+minLines: 10
+minTokens: 50
+
+# Fail threshold disabled (analyze-only report mode — never blocks builds by itself).
+threshold: null
+
+# Emit machine-readable JSON for `static-analysis/scripts/render_weekly_report.py`.
+reporters:
+  - json
+  - console
+
+output: "./.audit-reports/jscpd"
+
+# Case-insensitive & comment-tolerant tokenization for structural duplication.
+mode: mild
+gitignore: true
+absolute: false
+blame: false
+
+# Paths excluded from duplication scoring.
+ignore:
+  - "**/*.test.*"
+  - "**/*.spec.*"
+  - "**/*_test.go"
+  - "**/*.generated.*"
+  - "**/*.gen.*"
+  - "**/*.pb.go"
+  - "**/public/**"
+  - "**/static-dashboard/out/**"
+  - "**/vendor/**"
+  - "**/sql/migrations/**"
+  - "**/node_modules/**"
+  - "**/.next/**"
+  - "**/.open-next/**"
+  - "**/.contentlayer/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/coverage/**"
+  - "**/.audit-reports/**"
+
+# Optional per-repo format filter override in CI:
+#   TypeScript / Next.js: --format typescript,tsx,javascript,jsx
+#   Go services:          --format go
+format:
+  - typescript
+  - tsx
+  - javascript
+  - jsx
+  - go
