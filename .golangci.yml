@@ -1,0 +1,91 @@
+# Analyze-only golangci-lint configuration template (Go 1.25.1 / golangci-lint v2 schema).
+# Copy to repository root as `.golangci.yml`.
+# Target baseline: `shipyard-kit/accounts` (`go 1.25.1`), `shipyard-kit/xconnect-controller`,
+# `shipyard-kit/billing-service`, and `shipyard-kit/content-service`.
+#
+# Run (read-only JSON report, never pass `--fix`):
+#   golangci-lint run --config .golangci.yml --output.json.path golangci.json ./...
+#
+# Note for repositories still pinned to golangci-lint v1.x:
+#   - Remove `version: "2"`.
+#   - Move `linters.settings` -> `linters-settings`.
+#   - Add `run.go: "1.25.1"`.
+#   - Use `--out-format json` instead of `--output.json.path`.
+
+version: "2"
+
+run:
+  timeout: 5m
+  tests: false
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    # Dead code / unused symbols & parameters
+    - unused
+    - unparam
+    - ineffassign
+    # Complexity / refactor-hotspot signals
+    - gocognit
+    - nestif
+    # Architectural import boundaries
+    - depguard
+
+  settings:
+    gocognit:
+      min-complexity: 20
+
+    nestif:
+      min-complexity: 5
+
+    depguard:
+      rules:
+        internal-must-not-import-cmd:
+          list-mode: lax
+          files:
+            - "internal/**/*.go"
+          deny:
+            - pkg: "*/cmd/*"
+              desc: "Packages under internal/ must not import entrypoint packages under cmd/."
+            - pkg: "account/cmd"
+              desc: "Packages under internal/ must not import account/cmd/* (adjust module path per repo)."
+
+        # Rule stub for staged migration of direct DB driver access out of HTTP handlers (`api/*`).
+        # Baseline note: `shipyard-kit/accounts` currently imports `gorm.io/gorm` / `database/sql`
+        # in several `api/*.go` handlers. Scope `files` to new handler files or enable once
+        # repository-layer extraction completes.
+        api-no-direct-db-driver-stub:
+          list-mode: lax
+          files:
+            - "!**/*_test.go"
+            # Uncomment to enforce on HTTP handlers after repository extraction:
+            # - "api/**/*.go"
+            - "api/__enable_after_repo_extraction__/*.go"
+          deny:
+            - pkg: "github.com/jackc/pgx/v5"
+              desc: "HTTP handlers under api/ should delegate queries to internal/repository or internal/store."
+            - pkg: "github.com/lib/pq"
+              desc: "HTTP handlers under api/ should delegate queries to internal/repository or internal/store."
+            - pkg: "database/sql"
+              desc: "HTTP handlers under api/ should avoid direct database/sql calls; route via internal/store."
+
+  exclusions:
+    generated: lax
+    paths:
+      - "vendor"
+      - "third_party"
+      - ".*\\.pb\\.go$"
+      - ".*\\.generated\\.go$"
+      - ".*_gen\\.go$"
+      - "sql/migrations"
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  new: false
+
+output:
+  formats:
+    json:
+      path: stdout
