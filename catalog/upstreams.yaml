@@ -10,39 +10,44 @@ upstreams:
     scopes:
       - "@svc-plus"
       - "@xworkmate"
+      - "@ai-workspace-lab"
 
   github:
     api_base_url: https://api.github.com
     token_env: GITHUB_TOKEN
     repos:
-      - repo: ai-workspace-xstream/xconnect-app
+      - repo: shipyard-products/xconnect-app
         mirror_git: false
         mirror_release: true
         product_id: xconnect
-      - repo: ai-workspace-xstream/xconnect-one
+      - repo: shipyard-products/xworkmate-app
+        mirror_git: false
+        mirror_release: true
+        product_id: xworkmate
+      - repo: shipyard-products/xconnect-one
         mirror_git: false
         mirror_release: true
         product_id: xconnect-one
-      - repo: ai-workspace-xstream/xconnect-gateway
+      - repo: shipyard-products/xconnect-gateway
         mirror_git: false
         mirror_release: true
         product_id: xconnect-gateway
-      - repo: ai-workspace-xstream/xconnect-edge-agent
+      - repo: shipyard-products/xconnect-edge-agent
         mirror_git: false
         mirror_release: true
         product_id: xconnect-edge-agent
-      - repo: ai-workspace-xstream/fluxgate
+      - repo: cloud-neutral-infra/fluxgate
         mirror_git: false
         mirror_release: true
         product_id: fluxgate
-      - repo: ai-desktop-lab/xworkmate-remote-desktop
+      - repo: shipyard-products/xworkmate-remote-desktop
         mirror_git: false
         mirror_release: true
         product_id: xworkmate-remote-desktop
-      - repo: ai-workspace-lab/homebrew-tap
+      - repo: shipyard-kit/homebrew-tap
         mirror_git: true
         mirror_release: false
-      - repo: ai-workspace-lab/scoop-bucket
+      - repo: shipyard-kit/scoop-bucket
         mirror_git: true
         mirror_release: false
 

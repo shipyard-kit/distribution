@@ -400,7 +400,7 @@ products:
     repo: shipyard-products/xworkmate-remote-desktop
     homepage: https://github.com/shipyard-products/xworkmate-remote-desktop
     summary: Cross-platform remote desktop agent and WebRTC bridge for XWorkmate
-    publisher: ai-desktop-lab
+    publisher: shipyard-products
     license: Apache-2.0
     default_channel: latest
     channels:
