@@ -445,8 +445,10 @@ push_repo_files() {
   fi
 
   local tmp_clone
+  local orig_cwd
+  orig_cwd="$(pwd)"
   tmp_clone="$(mktemp -d)"
-  trap 'rm -rf "$tmp_clone"' RETURN
+  trap 'cd "$orig_cwd" >/dev/null 2>&1 || true; rm -rf "$tmp_clone"' RETURN
   git clone --depth 1 "https://x-access-token:${token}@github.com/${repo_slug}.git" "$tmp_clone/repo"
   mkdir -p "$tmp_clone/repo/${dest_subdir}"
   cp -f "${src_subdir}/"* "$tmp_clone/repo/${dest_subdir}/" 2>/dev/null || true
