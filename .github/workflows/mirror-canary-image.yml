@@ -1,0 +1,202 @@
+name: Mirror Canary Image (GHCR -> Artifact Registry)
+
+# Unified GHCR -> GCP Artifact Registry mirror workflow for Cloud Run Mode A
+# canary offloading across billing-service, accounts, and console (portal).
+# Actions are pinned to 40-hex commit SHAs (harder supply-chain posture than
+# legacy major-tag workflows in this repository).
+on:
+  pull_request:
+    paths:
+      - catalog/canary-images.yaml
+      - scripts/mirror_canary_image.py
+      - scripts/test_mirror_canary_image.py
+      - .github/workflows/mirror-canary-image.yml
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Catalog service name (billing-service, accounts, console, or portal)
+        required: true
+        type: choice
+        options:
+          - billing-service
+          - accounts
+          - console
+          - portal
+      source_ref:
+        description: Immutable GHCR image reference (sha-* tag or @sha256:... digest; :latest is rejected)
+        required: true
+        type: string
+      target_tag:
+        description: Optional Artifact Registry canary tag (defaults to canary-<shortsha>)
+        required: false
+        default: ""
+        type: string
+      ttl_minutes:
+        description: Cloud Run canary TTL in minutes (15-60)
+        required: false
+        default: "30"
+        type: string
+      dry_run:
+        description: Preview plan and TTL labels without authenticating or pushing to Artifact Registry
+        required: false
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      service:
+        description: Catalog service name (billing-service, accounts, console, or portal)
+        required: true
+        type: string
+      source_ref:
+        description: Immutable GHCR image reference (sha-* tag or @sha256:... digest)
+        required: true
+        type: string
+      target_tag:
+        description: Optional Artifact Registry canary tag (defaults to canary-<shortsha>)
+        required: false
+        default: ""
+        type: string
+      ttl_minutes:
+        description: Cloud Run canary TTL in minutes (15-60)
+        required: false
+        default: "30"
+        type: string
+      dry_run:
+        description: Preview plan and TTL labels without pushing to Artifact Registry
+        required: false
+        default: true
+        type: boolean
+    secrets:
+      GHCR_READ_TOKEN:
+        description: Optional PAT with read:packages when mirroring private GHCR images
+        required: false
+    outputs:
+      target_ref:
+        description: Canonical Artifact Registry target reference
+        value: ${{ jobs.mirror.outputs.target_ref }}
+      immutable_ref:
+        description: Immutable Artifact Registry digest or sha-tagged reference
+        value: ${{ jobs.mirror.outputs.immutable_ref }}
+      ttl_expires_at:
+        description: Unix-epoch TTL expiration label value
+        value: ${{ jobs.mirror.outputs.ttl_expires_at }}
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Run canary mirror unit tests
+        run: python3 -m unittest -v scripts/test_mirror_canary_image.py
+
+  mirror:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      target_ref: ${{ steps.emit.outputs.target_ref }}
+      immutable_ref: ${{ steps.emit.outputs.immutable_ref }}
+      ttl_expires_at: ${{ steps.emit.outputs.ttl_expires_at }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up crane (live mirror only)
+        if: ${{ inputs.dry_run != true }}
+        uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
+
+      - name: Validate GCP WIF configuration (live mirror only)
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [[ -z "${GCP_WORKLOAD_IDENTITY_PROVIDER}" || -z "${GCP_SERVICE_ACCOUNT}" ]]; then
+            echo "::error::Set repository/org vars GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT before running with dry_run=false."
+            exit 1
+          fi
+
+      - name: Authenticate to Google Cloud via WIF (live mirror only)
+        if: ${{ inputs.dry_run != true }}
+        id: gcp_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+
+      - name: Log in to GHCR and Artifact Registry (live mirror only)
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GHCR_READ_TOKEN || secrets.GITHUB_TOKEN }}
+          GCP_ACCESS_TOKEN: ${{ steps.gcp_auth.outputs.access_token }}
+          AR_REGISTRY: asia-northeast1-docker.pkg.dev
+        run: |
+          printf '%s' "${GHCR_TOKEN}" | crane auth login ghcr.io -u "${GHCR_ACTOR}" --password-stdin
+          printf '%s' "${GCP_ACCESS_TOKEN}" | crane auth login "${AR_REGISTRY}" -u oauth2accesstoken --password-stdin
+
+      - name: Validate and mirror canary image
+        id: mirror_run
+        env:
+          MIRROR_SERVICE: ${{ inputs.service }}
+          MIRROR_SOURCE_REF: ${{ inputs.source_ref }}
+          MIRROR_TARGET_TAG: ${{ inputs.target_tag }}
+          MIRROR_TTL_MINUTES: ${{ inputs.ttl_minutes }}
+          MIRROR_DRY_RUN: ${{ inputs.dry_run }}
+          OUTPUT_JSON_PATH: ${{ runner.temp }}/canary-mirror-result.json
+        run: |
+          args=(
+            --catalog catalog/canary-images.yaml
+            --service "${MIRROR_SERVICE}"
+            --source-ref "${MIRROR_SOURCE_REF}"
+            --output-json "${OUTPUT_JSON_PATH}"
+          )
+          if [[ -n "${MIRROR_TTL_MINUTES}" ]]; then
+            args+=(--ttl-minutes "${MIRROR_TTL_MINUTES}")
+          fi
+          if [[ -n "${MIRROR_TARGET_TAG}" ]]; then
+            args+=(--target-tag "${MIRROR_TARGET_TAG}")
+          fi
+          if [[ "${MIRROR_DRY_RUN}" != "false" ]]; then
+            args+=(--dry-run)
+          fi
+          python3 scripts/mirror_canary_image.py "${args[@]}"
+
+      - name: Export workflow outputs
+        id: emit
+        env:
+          OUTPUT_JSON_PATH: ${{ runner.temp }}/canary-mirror-result.json
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          import os
+          from pathlib import Path
+
+          doc = json.loads(Path(os.environ["OUTPUT_JSON_PATH"]).read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"target_ref={doc['target_ref']}\n")
+              fh.write(f"immutable_ref={doc['immutable_ref']}\n")
+              fh.write(f"ttl_expires_at={doc['labels']['ttl-expires-at']}\n")
+          PYEOF
