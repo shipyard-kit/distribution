@@ -1,0 +1,46 @@
+schemaVersion: 1
+
+# Declarative GHCR -> GCP Artifact Registry mirror catalog for Cloud Run
+# Mode A elastic canary offloading. Single source of truth shared across
+# billing-service, accounts, console (portal), and future services.
+defaults:
+  target_registry: asia-northeast1-docker.pkg.dev/xworktech/serverless
+  region: asia-northeast1
+  platform: linux/amd64
+  canary_mode: mode-a
+  ttl_minutes_default: 30
+  ttl_minutes_min: 15
+  ttl_minutes_max: 60
+  ttl_cleanup_keep_canary_tags: 5
+  ttl_cleanup_older_than_days: 7
+  orphan_reaper_ceiling_minutes: 90
+
+services:
+  billing-service:
+    source_repo: ghcr.io/shipyard-kit/billing-service
+    target_repo: asia-northeast1-docker.pkg.dev/xworktech/serverless/billing-service
+    cloud_run_service_prefix: canary-billing
+    platform: linux/amd64
+    canary_mode: mode-a
+    ttl_cleanup_keep_canary_tags: 5
+    ttl_cleanup_older_than_days: 7
+
+  accounts:
+    source_repo: ghcr.io/shipyard-kit/accounts
+    target_repo: asia-northeast1-docker.pkg.dev/xworktech/serverless/accounts
+    cloud_run_service_prefix: canary-accounts
+    platform: linux/amd64
+    canary_mode: mode-a
+    ttl_cleanup_keep_canary_tags: 5
+    ttl_cleanup_older_than_days: 7
+
+  console:
+    aliases:
+      - portal
+    source_repo: ghcr.io/shipyard-kit/console
+    target_repo: asia-northeast1-docker.pkg.dev/xworktech/serverless/console
+    cloud_run_service_prefix: canary-console
+    platform: linux/amd64
+    canary_mode: mode-a
+    ttl_cleanup_keep_canary_tags: 5
+    ttl_cleanup_older_than_days: 7
