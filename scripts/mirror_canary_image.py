@@ -35,7 +35,7 @@ DIGEST_RE = re.compile(r"^sha256:([0-9a-fA-F]{64})$")
 OCI_TAG_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$")
 GCP_LABEL_KEY_RE = re.compile(r"^[a-z][a-z0-9_-]{0,62}$")
 GCP_LABEL_VALUE_RE = re.compile(r"^[a-z0-9_-]{1,63}$")
-CANONICAL_TARGET_PREFIX = "asia-northeast1-docker.pkg.dev/xworktech/serverless/"
+CANONICAL_TARGET_PREFIX = "asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/"
 
 
 class MirrorError(ValueError):

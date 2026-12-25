@@ -40,7 +40,7 @@ class TestCanaryImageMirror(unittest.TestCase):
             self.assertEqual(cfg["source_repo"], f"ghcr.io/shipyard-kit/{svc}")
             self.assertEqual(
                 cfg["target_repo"],
-                f"asia-northeast1-docker.pkg.dev/xworktech/serverless/{svc}",
+                f"asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/{svc}",
             )
             self.assertEqual(cfg["platform"], "linux/amd64")
             self.assertEqual(cfg["ttl_cleanup_keep_canary_tags"], 5)
@@ -97,7 +97,7 @@ class TestCanaryImageMirror(unittest.TestCase):
         )
         self.assertEqual(
             plan_sha["target_ref"],
-            "asia-northeast1-docker.pkg.dev/xworktech/serverless/billing-service:canary-7d00cdfb1234",
+            "asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/billing-service:canary-7d00cdfb1234",
         )
         self.assertEqual(plan_sha["immutable_ref"], plan_sha["target_ref"])
         self.assertIsNone(plan_sha["target_digest_ref"])
@@ -112,11 +112,11 @@ class TestCanaryImageMirror(unittest.TestCase):
         self.assertEqual(plan_digest["service"], "console")
         self.assertEqual(
             plan_digest["target_ref"],
-            f"asia-northeast1-docker.pkg.dev/xworktech/serverless/console:canary-{'a' * 12}",
+            f"asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/console:canary-{'a' * 12}",
         )
         self.assertEqual(
             plan_digest["target_digest_ref"],
-            f"asia-northeast1-docker.pkg.dev/xworktech/serverless/console@{SAMPLE_DIGEST}",
+            f"asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/console@{SAMPLE_DIGEST}",
         )
         self.assertEqual(plan_digest["immutable_ref"], plan_digest["target_digest_ref"])
 
@@ -130,11 +130,11 @@ class TestCanaryImageMirror(unittest.TestCase):
         )
         self.assertEqual(
             plan_both["target_ref"],
-            "asia-northeast1-docker.pkg.dev/xworktech/serverless/accounts:canary-7d00cdfb-mode-a",
+            "asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/accounts:canary-7d00cdfb-mode-a",
         )
         self.assertEqual(
             plan_both["immutable_ref"],
-            f"asia-northeast1-docker.pkg.dev/xworktech/serverless/accounts@{SAMPLE_DIGEST}",
+            f"asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/accounts@{SAMPLE_DIGEST}",
         )
 
     def test_ttl_bounds_enforced(self) -> None:
@@ -230,7 +230,7 @@ class TestCanaryImageMirror(unittest.TestCase):
             self.assertFalse(file_doc["executed"])
             self.assertEqual(
                 file_doc["target_ref"],
-                "asia-northeast1-docker.pkg.dev/xworktech/serverless/console:canary-7d00cdfb",
+                "asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/console:canary-7d00cdfb",
             )
             self.assertEqual(file_doc["labels"]["ttl-expires-at"], str(FIXED_EPOCH + 1800))
 
