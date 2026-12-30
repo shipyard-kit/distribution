@@ -393,16 +393,15 @@ jobs:
       - name: Run unit tests for dl-root generator
         run: python3 -m unittest -v tests/test_publish_dl_root.py
 
-      - name: Render index.html, matrix.json, robots.txt, llms.txt (apps + DSH plugins)
+      - name: Render index.html, matrix.json, robots.txt, llms.txt (apps + Agent plugins)
         id: render
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/publish_dl_root.py \
             --catalog catalog/products.yaml \
             --products xconnect,xworkmate,xconnect-one \
             --fetch-matrices \
-            --fetch-dsh-plugins \
+            --agent-plugins-catalog catalog/agent-plugins.json \
+            --fetch-agent-plugins \
             --output-dir dist-dl-root
           ls -lh dist-dl-root/
           new_hash="$(python3 -c '
