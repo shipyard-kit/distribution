@@ -1,6 +1,8 @@
 name: Sync Distribution Repositories
 
 on:
+  schedule:
+    - cron: '*/30 * * * *'
   repository_dispatch:
     types:
       - product-release
@@ -58,9 +60,12 @@ env:
   VAULT_ADDR: https://vault.svc.plus
   R2_REPO_BUCKET_DEFAULT: svc-plus-repo-global
   OSS_REPO_BUCKET_DEFAULT: svc-plus-repo-cn-hk
+  R2_RELEASES_BUCKET_DEFAULT: svc-plus-releases-global
+  OSS_RELEASES_BUCKET_DEFAULT: svc-plus-releases-cn-hk
 
 jobs:
   sync-distribution:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-22.04
     environment: prod
     steps:
@@ -369,3 +374,144 @@ jobs:
           name: distribution-dist-${{ steps.params.outputs.product }}-${{ github.run_id }}
           path: dist/
           retention-days: 14
+
+  sync-dl-mirror-root:
+    runs-on: ubuntu-22.04
+    environment: prod
+    steps:
+      - name: Checkout distribution repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --no-cache-dir pyyaml
+
+      - name: Run unit tests for dl-root generator
+        run: python3 -m unittest -v tests/test_publish_dl_root.py
+
+      - name: Render index.html, matrix.json, robots.txt, llms.txt (apps + Agent plugins)
+        id: render
+        run: |
+          python3 scripts/publish_dl_root.py \
+            --catalog catalog/products.yaml \
+            --products xconnect,xworkmate,xconnect-one \
+            --fetch-matrices \
+            --agent-plugins-catalog catalog/agent-plugins.json \
+            --fetch-agent-plugins \
+            --output-dir dist-dl-root
+          ls -lh dist-dl-root/
+          new_hash="$(python3 -c '
+          import hashlib, json
+          d = json.loads(open("dist-dl-root/matrix.json").read())
+          d.pop("generatedAt", None)
+          print(hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest())
+          ')"
+          echo "digest=${new_hash}" >> "$GITHUB_OUTPUT"
+
+      - name: Compare against live matrix.json (skip upload when unchanged)
+        id: diff
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" != "schedule" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          old_hash="$(curl -fsSL --max-time 10 https://dl.svc.plus/matrix.json 2>/dev/null | python3 -c '
+          import hashlib, json, sys
+          try:
+              d = json.load(sys.stdin)
+              d.pop("generatedAt", None)
+              print(hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest())
+          except Exception:
+              print("")
+          ')"
+          new_hash="${{ steps.render.outputs.digest }}"
+          echo "live_digest=${old_hash} rendered_digest=${new_hash}"
+          if [[ -n "$old_hash" && "$old_hash" == "$new_hash" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Load releases bucket credentials from Vault
+        if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
+        id: vault
+        uses: hashicorp/vault-action@v4
+        with:
+          url: ${{ env.VAULT_ADDR }}
+          method: jwt
+          role: github-actions-distribution-prod
+          jwtGithubAudience: vault
+          secrets: |
+            kv/data/prod/platform/storage/cloudflare-r2 access_key_id | R2_ACCESS_KEY_ID ;
+            kv/data/prod/platform/storage/cloudflare-r2 secret_access_key | R2_SECRET_ACCESS_KEY ;
+            kv/data/prod/platform/storage/cloudflare-r2 bucket | R2_BUCKET ;
+            kv/data/prod/platform/storage/cloudflare-r2 endpoint | R2_ENDPOINT ;
+            kv/data/prod/platform/storage/aliyun-oss access_key_id | OSS_ACCESS_KEY_ID ;
+            kv/data/prod/platform/storage/aliyun-oss access_key_secret | OSS_ACCESS_KEY_SECRET ;
+            kv/data/prod/platform/storage/aliyun-oss bucket | OSS_BUCKET ;
+            kv/data/prod/platform/storage/aliyun-oss endpoint | OSS_ENDPOINT
+
+      - name: Install AWS CLI and ossutil
+        if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: bash tools/setup_xconnect_storage_clients.sh
+
+      - name: Upload root discovery files to Cloudflare R2 (dl.svc.plus)
+        if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ steps.vault.outputs.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.vault.outputs.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ steps.vault.outputs.R2_ENDPOINT }}
+          R2_BUCKET: ${{ steps.vault.outputs.R2_BUCKET || env.R2_RELEASES_BUCKET_DEFAULT }}
+        run: |
+          aws s3 cp dist-dl-root/index.html "s3://${R2_BUCKET}/index.html" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --content-type "text/html; charset=utf-8" \
+            --cache-control "public, max-age=60, must-revalidate"
+          aws s3 cp dist-dl-root/matrix.json "s3://${R2_BUCKET}/matrix.json" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --content-type "application/json; charset=utf-8" \
+            --cache-control "public, max-age=60, must-revalidate"
+          aws s3 cp dist-dl-root/llms.txt "s3://${R2_BUCKET}/llms.txt" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=60, must-revalidate"
+          aws s3 cp dist-dl-root/robots.txt "s3://${R2_BUCKET}/robots.txt" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=300, must-revalidate"
+
+      - name: Upload root discovery files to Aliyun HK OSS (cn-dl.svc.plus)
+        if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
+        env:
+          OSS_ACCESS_KEY_ID: ${{ steps.vault.outputs.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ steps.vault.outputs.OSS_ACCESS_KEY_SECRET }}
+          OSS_ENDPOINT: ${{ steps.vault.outputs.OSS_ENDPOINT }}
+          OSS_BUCKET: ${{ steps.vault.outputs.OSS_BUCKET || env.OSS_RELEASES_BUCKET_DEFAULT }}
+          OSSUTIL: ${{ runner.temp }}/ossutil-bin/ossutil-v1.7.19-linux-amd64/ossutil
+        run: |
+          cfg="$(mktemp "${RUNNER_TEMP}/ossutil.XXXXXX")"
+          trap 'rm -f "$cfg"' EXIT
+          chmod 600 "$cfg"
+          printf '[Credentials]\nlanguage=EN\nendpoint=%s\naccessKeyID=%s\naccessKeySecret=%s\n' \
+            "$OSS_ENDPOINT" "$OSS_ACCESS_KEY_ID" "$OSS_ACCESS_KEY_SECRET" > "$cfg"
+          "$OSSUTIL" -c "$cfg" cp -f dist-dl-root/index.html "oss://${OSS_BUCKET}/index.html" \
+            --meta "Content-Type:text/html; charset=utf-8#Cache-Control:public, max-age=60, must-revalidate"
+          "$OSSUTIL" -c "$cfg" cp -f dist-dl-root/matrix.json "oss://${OSS_BUCKET}/matrix.json" \
+            --meta "Content-Type:application/json; charset=utf-8#Cache-Control:public, max-age=60, must-revalidate"
+          "$OSSUTIL" -c "$cfg" cp -f dist-dl-root/llms.txt "oss://${OSS_BUCKET}/llms.txt" \
+            --meta "Content-Type:text/plain; charset=utf-8#Cache-Control:public, max-age=60, must-revalidate"
+          "$OSSUTIL" -c "$cfg" cp -f dist-dl-root/robots.txt "oss://${OSS_BUCKET}/robots.txt" \
+            --meta "Content-Type:text/plain; charset=utf-8#Cache-Control:public, max-age=300, must-revalidate"
+
+      - name: Upload rendered bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dl-mirror-root-${{ github.run_id }}
+          path: dist-dl-root/
+          retention-days: 7
