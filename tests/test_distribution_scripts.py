@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import gzip
 import json
 import os
@@ -138,6 +139,20 @@ class DistributionScriptsTest(unittest.TestCase):
             pkgs = catalog["products"][pid]["packages"]
             for fmt in ("deb", "rpm", "homebrew", "scoop", "winget", "direct"):
                 self.assertIn(fmt, pkgs)
+
+        xwm = catalog["products"]["xworkmate"]
+        self.assertIn("cloud-web", xwm["platforms"])
+        cloud_web_patterns = xwm["packages"]["direct"]["cloud-web"]["tar.gz"]
+        self.assertIn("xworkmate-cloud-web-*.tar.gz", cloud_web_patterns)
+        self.assertTrue(any(fnmatch.fnmatch("xworkmate-cloud-web-1.2.8.tar.gz", p) for p in cloud_web_patterns))
+
+        scoop_patterns = xwm["packages"]["scoop"]["asset_patterns"]
+        win_zip_patterns = xwm["packages"]["direct"]["windows"]["zip"]
+        for patterns in (scoop_patterns, win_zip_patterns):
+            self.assertIn("xworkmate-windows-*-amd64.zip", patterns)
+            self.assertIn("xworkmate-windows-amd64.zip", patterns)
+            self.assertTrue(any(fnmatch.fnmatch("xworkmate-windows-1.2.8-amd64.zip", p) for p in patterns))
+            self.assertTrue(any(fnmatch.fnmatch("xworkmate-windows-amd64.zip", p) for p in patterns))
 
     def test_shell_syntax_checks(self) -> None:
         res_sh = subprocess.run(["sh", "-n", str(SCRIPTS_DIR / "install.sh")], capture_output=True, text=True)

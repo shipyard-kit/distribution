@@ -162,6 +162,7 @@ products:
       - windows
       - linux
       - android
+      - cloud-web
     release_matrix_url: https://dl.svc.plus/releases/xworkmate/release-matrix.json
     cn_release_matrix_url: https://cn-dl.svc.plus/releases/xworkmate/release-matrix.json
     packages:
@@ -205,6 +206,7 @@ products:
         bucket_alias: svc-plus
         manifest_name: xworkmate
         asset_patterns:
+          - xworkmate-windows-*-amd64.zip
           - xworkmate-windows-amd64.zip
           - xworkmate-windows.zip
           - xworkmate-windows-portable.exe
@@ -228,6 +230,7 @@ products:
             - xworkmate*.dmg
         windows:
           zip:
+            - xworkmate-windows-*-amd64.zip
             - xworkmate-windows-amd64.zip
           msi:
             - xworkmate-windows*.msi
@@ -241,6 +244,9 @@ products:
         android:
           apk:
             - xworkmate-android-arm64.apk
+        cloud-web:
+          tar.gz:
+            - xworkmate-cloud-web-*.tar.gz
 
   xconnect-one:
     id: xconnect-one
