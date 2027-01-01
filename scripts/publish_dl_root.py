@@ -831,7 +831,7 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
     <main class="page-main">
       {''.join(sections_html)}
     </main>
-    <aside class="sidebar-rail" aria-label="{_bi('推荐', 'Sponsored')}">
+    <aside class="sidebar-rail" aria-label="Featured">
       <div class="ad-card">
         <div class="ad-eyebrow">{_bi('官方推荐 · XWorkmate', 'Featured · XWorkmate')}</div>
         <h3 class="ad-title">{_bi('桌面优先的 AI 智能体工作空间', 'Desktop-first AI Agent Workspace')}</h3>
