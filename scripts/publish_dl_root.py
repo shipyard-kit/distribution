@@ -866,8 +866,8 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
           var s = statsCache.apps[id];
           if (!s) return;
           el.textContent = lang === 'en'
-            ? 'Total downloads: ' + fmt(s.total, 'en') + ' · Stores ' + fmt(s.store, 'en') + ' · Direct ' + fmt(s.direct, 'en')
-            : '累计下载量：' + fmt(s.total, 'zh') + ' · 商店 ' + fmt(s.store, 'zh') + ' · 直装 ' + fmt(s.direct, 'zh');
+            ? 'Total downloads: ' + fmt(s.total, 'en') + ' · Stores ' + fmt(s.store, 'en') + ' · Installs —'
+            : '累计下载量：' + fmt(s.total, 'zh') + ' · 商店 ' + fmt(s.store, 'zh') + ' · 安装量 —';
           var bd = s.breakdown || {{}};
           el.title = (lang === 'en'
             ? 'Cloudflare R2 ' + fmt(bd.cfDirect, 'en') + ' · Aliyun CDN ' + fmt(bd.cnDirect, 'en') + ' · GitHub Releases ' + fmt(bd.githubReleases, 'en')
