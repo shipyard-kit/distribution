@@ -1,7 +1,7 @@
 schemaVersion: 2
 mirrorName: global
 publicUrl: https://repo.svc.plus
-dlUrl: https://dl.svc.plus
+dlUrl: https://dl.xworktech.com
 cdnRedirect: true
 
 storage:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render unified AI/SEO/GEO-friendly root discovery files for dl.svc.plus & cn-dl.svc.plus.
+"""Render unified AI/SEO/GEO-friendly root discovery files for dl.xworktech.com & cn-dl.xworktech.com.
 
 Reads live `release-matrix.json` for the core client apps (`xconnect`, `xworkmate`,
 `xconnect-one`) from `catalog/products.yaml` and the curated Agent Plugins catalog
@@ -32,8 +32,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_PRODUCTS = ("xconnect", "xworkmate", "xconnect-one")
 CANONICAL_DOWNLOAD_URL = "https://xworktech.com/download/"
 CANONICAL_PLUGINS_URL = "https://xworktech.com/download?product=plugins"
-GLOBAL_MIRROR = "https://dl.svc.plus"
-CN_MIRROR = "https://cn-dl.svc.plus"
+GLOBAL_MIRROR = "https://dl.xworktech.com"
+CN_MIRROR = "https://cn-dl.xworktech.com"
 
 # Exclude raw standalone CLI/helper executables (e.g. xconnect-windows-amd64.exe,
 # xconnect-linux-amd64) and internal-only archives (e.g. XWorkmate.app.zip) from
@@ -199,7 +199,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--fetch-matrices",
         action="store_true",
-        help="Fetch live release-matrix.json from dl.svc.plus / cn-dl.svc.plus",
+        help="Fetch live release-matrix.json from dl.xworktech.com / cn-dl.xworktech.com",
     )
     parser.add_argument(
         "--agent-plugins-catalog",
@@ -693,7 +693,7 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
         )
         sections_html.append(
             f'<section id="{pid}">'
-            f'<h2>{pname} <span class="badge">{ptag}</span></h2>'
+            f'<h2>{pname} <span class="badge">{ptag}</span> <span class="stats-pill" data-app-stats="{pid}" hidden></span></h2>'
             f'<p class="meta">{html.escape(prod.get("summary") or "")} · {_bi("发布时间", "Published")}: {html.escape(prod["publishedAt"])}'
             f' · <a href="{html.escape(prod["mirrors"]["globalMatrixUrl"])}">{_bi("全球矩阵", "Global matrix")}</a>'
             f' · <a href="{html.escape(prod["mirrors"]["cnMatrixUrl"])}">{_bi("国内矩阵", "CN matrix")}</a>'
@@ -797,6 +797,7 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
     .note{{font-size:.8rem;color:#64748b;margin-top:.2rem}}
     .meta-sm{{font-size:.78rem;color:#64748b;margin-top:.2rem}}
     .badge{{font-size:.82rem;font-weight:600;background:#e0e7ff;color:#3730a3;padding:.15rem .5rem;border-radius:999px;vertical-align:middle}}
+    .stats-pill{{font-size:.78rem;font-weight:500;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;padding:.16rem .55rem;border-radius:999px;vertical-align:middle;margin-left:.35rem;font-variant-numeric:tabular-nums}}
     .meta{{color:#475569;font-size:.88rem;margin:.25rem 0 .75rem}}
     footer{{margin-top:3rem;padding-top:1rem;border-top:1px solid #e2e8f0;color:#64748b;font-size:.85rem}}
     @media (max-width:640px){{table,thead,tbody,tr,th,td{{font-size:.78rem}}}}
@@ -825,6 +826,27 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
     (function () {{
       var root = document.documentElement;
       var btns = document.querySelectorAll('[data-set-lang]');
+      function fmt(n, lang) {{
+        var v = Number(n); v = isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+        try {{ return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'zh-CN').format(v); }} catch (e) {{ return '' + v; }}
+      }}
+      var statsCache = null;
+      function renderStats(lang) {{
+        if (!statsCache || !statsCache.apps) return;
+        document.querySelectorAll('[data-app-stats]').forEach(function (el) {{
+          var id = el.getAttribute('data-app-stats');
+          var s = statsCache.apps[id];
+          if (!s) return;
+          el.textContent = lang === 'en'
+            ? 'Total downloads: ' + fmt(s.total, 'en') + ' · Stores ' + fmt(s.store, 'en') + ' · Direct ' + fmt(s.direct, 'en')
+            : '累计下载量：' + fmt(s.total, 'zh') + ' · 商店 ' + fmt(s.store, 'zh') + ' · 直装 ' + fmt(s.direct, 'zh');
+          var bd = s.breakdown || {{}};
+          el.title = (lang === 'en'
+            ? 'Cloudflare R2 ' + fmt(bd.cfDirect, 'en') + ' · Aliyun CDN ' + fmt(bd.cnDirect, 'en') + ' · GitHub Releases ' + fmt(bd.githubReleases, 'en')
+            : 'Cloudflare R2 ' + fmt(bd.cfDirect, 'zh') + ' · 阿里云 CDN ' + fmt(bd.cnDirect, 'zh') + ' · GitHub Releases ' + fmt(bd.githubReleases, 'zh'));
+          el.hidden = false;
+        }});
+      }}
       function apply(lang) {{
         var next = lang === 'en' ? 'en' : 'zh';
         root.setAttribute('data-lang', next);
@@ -834,6 +856,7 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
           b.classList.toggle('active', active);
           b.setAttribute('aria-selected', active ? 'true' : 'false');
         }});
+        renderStats(next);
         try {{ localStorage.setItem('dl_root_lang', next); }} catch (e) {{}}
       }}
       btns.forEach(function (b) {{
@@ -848,6 +871,17 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
         else if ((navigator.language || '').toLowerCase().startsWith('en')) initial = 'en';
       }} catch (e) {{}}
       apply(initial);
+      if (window.fetch) {{
+        fetch('https://xworktech.com/docs/_api/app-stats')
+          .then(function (r) {{ return r.ok ? r.json() : null; }})
+          .then(function (d) {{
+            if (d && d.available === true && d.apps) {{
+              statsCache = d;
+              renderStats(root.getAttribute('data-lang') || initial);
+            }}
+          }})
+          .catch(function () {{}});
+      }}
     }})();
   </script>
 </body>

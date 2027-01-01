@@ -420,7 +420,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          old_hash="$(curl -fsSL --max-time 10 https://dl.svc.plus/matrix.json 2>/dev/null | python3 -c '
+          old_hash="$(curl -fsSL --max-time 10 https://dl.xworktech.com/matrix.json 2>/dev/null | python3 -c '
           import hashlib, json, sys
           try:
               d = json.load(sys.stdin)
@@ -460,7 +460,7 @@ jobs:
         if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
         run: bash tools/setup_xconnect_storage_clients.sh
 
-      - name: Upload root discovery files to Cloudflare R2 (dl.svc.plus)
+      - name: Upload root discovery files to Cloudflare R2 (dl.xworktech.com)
         if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ steps.vault.outputs.R2_ACCESS_KEY_ID }}
@@ -486,7 +486,7 @@ jobs:
             --content-type "text/plain; charset=utf-8" \
             --cache-control "public, max-age=300, must-revalidate"
 
-      - name: Upload root discovery files to Aliyun HK OSS (cn-dl.svc.plus)
+      - name: Upload root discovery files to Aliyun HK OSS (cn-dl.xworktech.com)
         if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
         env:
           OSS_ACCESS_KEY_ID: ${{ steps.vault.outputs.OSS_ACCESS_KEY_ID }}

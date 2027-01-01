@@ -130,8 +130,8 @@ def make_sample_matrices(matrix_dir: Path) -> None:
 class DistributionScriptsTest(unittest.TestCase):
     def test_catalog_yaml_schema(self) -> None:
         catalog = yaml.safe_load(CATALOG_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(catalog["mirrors"]["dl"], "https://dl.svc.plus")
-        self.assertEqual(catalog["mirrors"]["cn_dl"], "https://cn-dl.svc.plus")
+        self.assertEqual(catalog["mirrors"]["dl"], "https://dl.xworktech.com")
+        self.assertEqual(catalog["mirrors"]["cn_dl"], "https://cn-dl.xworktech.com")
         self.assertEqual(catalog["mirrors"]["repo"], "https://repo.svc.plus")
         self.assertEqual(catalog["mirrors"]["cn_repo"], "https://cn-repo.svc.plus")
         for pid in ("xconnect", "xworkmate"):
@@ -272,8 +272,8 @@ class DistributionScriptsTest(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stderr)
 
             for mirror, repo_host, dl_host in [
-                ("global", "repo.svc.plus", "dl.svc.plus"),
-                ("cn", "cn-repo.svc.plus", "cn-dl.svc.plus"),
+                ("global", "repo.svc.plus", "dl.xworktech.com"),
+                ("cn", "cn-repo.svc.plus", "cn-dl.xworktech.com"),
             ]:
                 mdir = out_dir / mirror
                 for rel in (
@@ -325,7 +325,7 @@ class DistributionScriptsTest(unittest.TestCase):
                     "--moniker",
                     "xconnect",
                     "--installer-url",
-                    "https://dl.svc.plus/releases/xconnect/release-1.1.9/xconnect-windows.msi",
+                    "https://dl.xworktech.com/releases/xconnect/release-1.1.9/xconnect-windows.msi",
                     "--installer-sha256",
                     sha,
                     "--output-dir",
@@ -383,9 +383,9 @@ class DistributionScriptsTest(unittest.TestCase):
 
             # Verify Global Casks & Scoop manifests
             global_cask = (out_dir / "global/homebrew/Casks/xconnect.rb").read_text(encoding="utf-8")
-            self.assertIn('url "https://dl.svc.plus/releases/xconnect/release-1.1.9-test/xconnect.dmg"', global_cask)
+            self.assertIn('url "https://dl.xworktech.com/releases/xconnect/release-1.1.9-test/xconnect.dmg"', global_cask)
             cn_cask = (out_dir / "cn/homebrew/Casks/xconnect.rb").read_text(encoding="utf-8")
-            self.assertIn('url "https://cn-dl.svc.plus/releases/xconnect/release-1.1.9-test/xconnect.dmg"', cn_cask)
+            self.assertIn('url "https://cn-dl.xworktech.com/releases/xconnect/release-1.1.9-test/xconnect.dmg"', cn_cask)
 
             # xworkmate is not synced to CN yet -> must fall back cleanly to GitHub Releases URL
             cn_xwm_cask = (out_dir / "cn/homebrew/Casks/xworkmate.rb").read_text(encoding="utf-8")
@@ -398,12 +398,12 @@ class DistributionScriptsTest(unittest.TestCase):
             self.assertEqual(global_scoop["version"], "1.1.9")
             self.assertEqual(
                 global_scoop["architecture"]["64bit"]["url"],
-                "https://dl.svc.plus/releases/xconnect/release-1.1.9-test/xconnect-windows.zip",
+                "https://dl.xworktech.com/releases/xconnect/release-1.1.9-test/xconnect-windows.zip",
             )
             cn_scoop = json.loads((out_dir / "cn/scoop/bucket/xconnect.json").read_text(encoding="utf-8"))
             self.assertEqual(
                 cn_scoop["architecture"]["64bit"]["url"],
-                "https://cn-dl.svc.plus/releases/xconnect/release-1.1.9-test/xconnect-windows.zip",
+                "https://cn-dl.xworktech.com/releases/xconnect/release-1.1.9-test/xconnect-windows.zip",
             )
 
             # Verify bare Dumb-HTTP git repos (info/refs + objects/info/packs + clonable)
