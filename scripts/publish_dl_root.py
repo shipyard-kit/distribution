@@ -766,7 +766,19 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Download &amp; Agent Plugins Index">
   <script type="application/ld+json">{json_ld}</script>
   <style>
-    body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1120px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#0f172a;background:#fff}}
+    body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1380px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#0f172a;background:#fff}}
+    .page-layout{{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:2rem;align-items:start}}
+    .page-main{{min-width:0}}
+    .sidebar-rail{{position:sticky;top:1.5rem}}
+    .ad-card{{border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:1rem;font-size:.86rem;line-height:1.5}}
+    .ad-card+.ad-card{{margin-top:1rem}}
+    .ad-eyebrow{{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin-bottom:.35rem}}
+    .ad-title{{font-size:.98rem;font-weight:700;color:#0f172a;margin:0 0 .35rem}}
+    .ad-desc{{color:#475569;margin:0 0 .75rem}}
+    .ad-cta{{display:inline-flex;align-items:center;gap:.25rem;background:#0f172a;color:#fff;padding:.4rem .8rem;border-radius:8px;font-size:.82rem;font-weight:600;text-decoration:none}}
+    .ad-cta:hover{{background:#1e293b;text-decoration:none}}
+    .ad-meta{{margin-top:.6rem;font-size:.74rem;color:#64748b}}
+    @media (max-width:1024px){{.page-layout{{grid-template-columns:minmax(0,1fr)}}.sidebar-rail{{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}}.ad-card+.ad-card{{margin-top:0}}}}
     .topbar{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}}
     h1{{margin:0}}
     h2{{margin-top:2.25rem;border-bottom:2px solid #e2e8f0;padding-bottom:.35rem}}
@@ -815,9 +827,25 @@ def render_index_html(aggregated: dict[str, Any]) -> str:
     <p class="meta">{_bi('更新时间', 'Updated')}: <strong>{generated_esc}</strong> · <a href="{CANONICAL_DOWNLOAD_URL}">{_bi('官方下载门户', 'Official Download Portal')}</a> · <a href="/matrix.json">matrix.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/robots.txt">robots.txt</a></p>
     <nav>{''.join(nav_links)}</nav>
   </header>
-  <main>
-    {''.join(sections_html)}
-  </main>
+  <div class="page-layout">
+    <main class="page-main">
+      {''.join(sections_html)}
+    </main>
+    <aside class="sidebar-rail" aria-label="{_bi('推荐', 'Sponsored')}">
+      <div class="ad-card">
+        <div class="ad-eyebrow">{_bi('官方推荐 · XWorkmate', 'Featured · XWorkmate')}</div>
+        <h3 class="ad-title">{_bi('桌面优先的 AI 智能体工作空间', 'Desktop-first AI Agent Workspace')}</h3>
+        <p class="ad-desc">{_bi('原生集成 DSH、多智能体编排与 17 个自有插件，开箱即用。', 'Built-in DSH, multi-agent orchestration, and 17 first-party plugins.')}</p>
+        <a class="ad-cta" href="https://xworktech.com/products/xworkmate/" target="_blank" rel="noopener">{_bi('了解详情', 'Learn more')} →</a>
+      </div>
+      <div class="ad-card">
+        <div class="ad-eyebrow">{_bi('官方推荐 · XConnect', 'Featured · XConnect')}</div>
+        <h3 class="ad-title">{_bi('跨平台零信任安全连接客户端', 'Cross-platform Zero-Trust Client')}</h3>
+        <p class="ad-desc">{_bi('支持 macOS、Windows、Linux、iOS 与 Android，全端直装与商店同步。', 'Available on macOS, Windows, Linux, iOS, and Android.')}</p>
+        <a class="ad-cta" href="https://xworktech.com/products/xconnect/" target="_blank" rel="noopener">{_bi('立即体验', 'Get started')} →</a>
+      </div>
+    </aside>
+  </div>
   <footer>
     <p>{_bi('<strong>设备与系统支持说明</strong>：支持 macOS、Windows、Linux、iOS、Android 主流版本；华为鸿蒙系统（HarmonyOS）暂不支持。', '<strong>Platform Support</strong>: macOS, Windows, Linux, iOS, and Android mainstream versions are supported; HarmonyOS is not currently supported.')}</p>
     {_bi('镜像', 'Mirrors')}: <a href="{GLOBAL_MIRROR}/">{_bi('全球 (Cloudflare R2)', 'Global (Cloudflare R2)')}</a> · <a href="{CN_MIRROR}/">{_bi('中国大陆 / 香港 (Aliyun OSS)', 'China Mainland / HK (Aliyun OSS)')}</a> · {_bi('规范入口', 'Canonical')}: <a href="{CANONICAL_DOWNLOAD_URL}">{CANONICAL_DOWNLOAD_URL}</a>
