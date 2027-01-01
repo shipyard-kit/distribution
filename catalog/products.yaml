@@ -1,15 +1,15 @@
 schemaVersion: 1
 
 mirrors:
-  dl: https://dl.svc.plus
-  cn_dl: https://cn-dl.svc.plus
+  dl: https://dl.xworktech.com
+  cn_dl: https://cn-dl.xworktech.com
   repo: https://repo.svc.plus
   cn_repo: https://cn-repo.svc.plus
   github: https://github.com
   regions:
     global:
       label: Global (Cloudflare R2)
-      dl: https://dl.svc.plus
+      dl: https://dl.xworktech.com
       repo: https://repo.svc.plus
       homebrew_tap_repo: shipyard-kit/homebrew-tap
       homebrew_tap_url: https://github.com/shipyard-kit/homebrew-tap.git
@@ -22,7 +22,7 @@ mirrors:
         bucket: svc-plus-repo-global
     cn:
       label: China / HK (Aliyun OSS)
-      dl: https://cn-dl.svc.plus
+      dl: https://cn-dl.xworktech.com
       repo: https://cn-repo.svc.plus
       homebrew_tap_repo: shipyard-kit/homebrew-tap
       homebrew_tap_url: https://cn-repo.svc.plus/homebrew/tap.git
@@ -56,8 +56,8 @@ products:
       - linux
       - android
       - ios
-    release_matrix_url: https://dl.svc.plus/releases/xconnect/release-matrix.json
-    cn_release_matrix_url: https://cn-dl.svc.plus/releases/xconnect/release-matrix.json
+    release_matrix_url: https://dl.xworktech.com/releases/xconnect/release-matrix.json
+    cn_release_matrix_url: https://cn-dl.xworktech.com/releases/xconnect/release-matrix.json
     packages:
       deb:
         package_name: xconnect
@@ -163,8 +163,8 @@ products:
       - linux
       - android
       - cloud-web
-    release_matrix_url: https://dl.svc.plus/releases/xworkmate/release-matrix.json
-    cn_release_matrix_url: https://cn-dl.svc.plus/releases/xworkmate/release-matrix.json
+    release_matrix_url: https://dl.xworktech.com/releases/xworkmate/release-matrix.json
+    cn_release_matrix_url: https://cn-dl.xworktech.com/releases/xworkmate/release-matrix.json
     packages:
       deb:
         package_name: xworkmate
@@ -265,8 +265,8 @@ products:
       - macos
       - windows
       - linux
-    release_matrix_url: https://dl.svc.plus/releases/xconnect-one/release-matrix.json
-    cn_release_matrix_url: https://cn-dl.svc.plus/releases/xconnect-one/release-matrix.json
+    release_matrix_url: https://dl.xworktech.com/releases/xconnect-one/release-matrix.json
+    cn_release_matrix_url: https://cn-dl.xworktech.com/releases/xconnect-one/release-matrix.json
     packages:
       deb:
         package_name: xconnect-one
@@ -339,8 +339,8 @@ products:
       - latest
     platforms:
       - linux
-    release_matrix_url: https://dl.svc.plus/releases/xconnect-gateway/release-matrix.json
-    cn_release_matrix_url: https://cn-dl.svc.plus/releases/xconnect-gateway/release-matrix.json
+    release_matrix_url: https://dl.xworktech.com/releases/xconnect-gateway/release-matrix.json
+    cn_release_matrix_url: https://cn-dl.xworktech.com/releases/xconnect-gateway/release-matrix.json
     packages:
       direct:
         linux:
@@ -363,8 +363,8 @@ products:
       - latest
     platforms:
       - linux
-    release_matrix_url: https://dl.svc.plus/releases/xconnect-edge-agent/release-matrix.json
-    cn_release_matrix_url: https://cn-dl.svc.plus/releases/xconnect-edge-agent/release-matrix.json
+    release_matrix_url: https://dl.xworktech.com/releases/xconnect-edge-agent/release-matrix.json
+    cn_release_matrix_url: https://cn-dl.xworktech.com/releases/xconnect-edge-agent/release-matrix.json
     packages:
       direct:
         linux:
@@ -390,8 +390,8 @@ products:
       - latest
     platforms:
       - linux
-    release_matrix_url: https://dl.svc.plus/releases/fluxgate/release-matrix.json
-    cn_release_matrix_url: https://cn-dl.svc.plus/releases/fluxgate/release-matrix.json
+    release_matrix_url: https://dl.xworktech.com/releases/fluxgate/release-matrix.json
+    cn_release_matrix_url: https://cn-dl.xworktech.com/releases/fluxgate/release-matrix.json
     packages:
       direct:
         linux:
@@ -416,8 +416,8 @@ products:
       - macos
       - windows
       - linux
-    release_matrix_url: https://dl.svc.plus/releases/xworkmate-remote-desktop/release-matrix.json
-    cn_release_matrix_url: https://cn-dl.svc.plus/releases/xworkmate-remote-desktop/release-matrix.json
+    release_matrix_url: https://dl.xworktech.com/releases/xworkmate-remote-desktop/release-matrix.json
+    cn_release_matrix_url: https://cn-dl.xworktech.com/releases/xworkmate-remote-desktop/release-matrix.json
     packages:
       direct:
         macos:
