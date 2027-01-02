@@ -268,10 +268,13 @@ def plan_mirror(
     platform = str(svc_cfg.get("platform") or defaults.get("platform") or "linux/amd64").strip()
     canary_mode = str(svc_cfg.get("canary_mode") or defaults.get("canary_mode") or "mode-a").strip()
     keep_tags = int(
-        svc_cfg.get("ttl_cleanup_keep_canary_tags", defaults.get("ttl_cleanup_keep_canary_tags", 5))
+        svc_cfg.get("ttl_cleanup_keep_canary_tags", defaults.get("ttl_cleanup_keep_canary_tags", 0))
     )
     older_than_days = int(
-        svc_cfg.get("ttl_cleanup_older_than_days", defaults.get("ttl_cleanup_older_than_days", 7))
+        svc_cfg.get("ttl_cleanup_older_than_days", defaults.get("ttl_cleanup_older_than_days", 0))
+    )
+    older_than_minutes = int(
+        svc_cfg.get("ttl_cleanup_older_than_minutes", defaults.get("ttl_cleanup_older_than_minutes", 60))
     )
 
     if ttl_minutes is None:
@@ -318,7 +321,8 @@ def plan_mirror(
         "cleanup_policy": {
             "ttl_cleanup_keep_canary_tags": keep_tags,
             "ttl_cleanup_older_than_days": older_than_days,
-            "orphan_reaper_ceiling_minutes": int(defaults.get("orphan_reaper_ceiling_minutes", 90)),
+            "ttl_cleanup_older_than_minutes": older_than_minutes,
+            "orphan_reaper_ceiling_minutes": int(defaults.get("orphan_reaper_ceiling_minutes", 60)),
         },
         "tool_selected": detected_tool,
         "planned_tool": planned_tool,
