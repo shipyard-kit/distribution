@@ -31,8 +31,10 @@ class TestCanaryImageMirror(unittest.TestCase):
         defaults = catalog["defaults"]
         self.assertEqual(defaults["platform"], "linux/amd64")
         self.assertEqual(defaults["canary_mode"], "mode-a")
-        self.assertEqual(defaults["ttl_cleanup_keep_canary_tags"], 5)
-        self.assertEqual(defaults["ttl_cleanup_older_than_days"], 7)
+        self.assertEqual(defaults["ttl_cleanup_keep_canary_tags"], 0)
+        self.assertEqual(defaults["ttl_cleanup_older_than_days"], 0)
+        self.assertEqual(defaults["ttl_cleanup_older_than_minutes"], 60)
+        self.assertEqual(defaults["orphan_reaper_ceiling_minutes"], 60)
 
         for svc in ("billing-service", "accounts", "console"):
             resolved_name, cfg = mci.resolve_service(catalog, svc)
@@ -43,8 +45,9 @@ class TestCanaryImageMirror(unittest.TestCase):
                 f"asia-northeast1-docker.pkg.dev/xworktech-canary/serverless/{svc}",
             )
             self.assertEqual(cfg["platform"], "linux/amd64")
-            self.assertEqual(cfg["ttl_cleanup_keep_canary_tags"], 5)
-            self.assertEqual(cfg["ttl_cleanup_older_than_days"], 7)
+            self.assertEqual(cfg["ttl_cleanup_keep_canary_tags"], 0)
+            self.assertEqual(cfg["ttl_cleanup_older_than_days"], 0)
+            self.assertEqual(cfg["ttl_cleanup_older_than_minutes"], 60)
             self.assertEqual(cfg["canary_mode"], "mode-a")
 
         alias_name, alias_cfg = mci.resolve_service(catalog, "portal")

@@ -11,9 +11,10 @@ defaults:
   ttl_minutes_default: 30
   ttl_minutes_min: 15
   ttl_minutes_max: 60
-  ttl_cleanup_keep_canary_tags: 5
-  ttl_cleanup_older_than_days: 7
-  orphan_reaper_ceiling_minutes: 90
+  ttl_cleanup_keep_canary_tags: 0
+  ttl_cleanup_older_than_days: 0
+  ttl_cleanup_older_than_minutes: 60
+  orphan_reaper_ceiling_minutes: 60
 
 services:
   billing-service:
@@ -22,8 +23,9 @@ services:
     cloud_run_service_prefix: canary-billing
     platform: linux/amd64
     canary_mode: mode-a
-    ttl_cleanup_keep_canary_tags: 5
-    ttl_cleanup_older_than_days: 7
+    ttl_cleanup_keep_canary_tags: 0
+    ttl_cleanup_older_than_days: 0
+    ttl_cleanup_older_than_minutes: 60
 
   accounts:
     source_repo: ghcr.io/shipyard-kit/accounts
@@ -31,8 +33,9 @@ services:
     cloud_run_service_prefix: canary-accounts
     platform: linux/amd64
     canary_mode: mode-a
-    ttl_cleanup_keep_canary_tags: 5
-    ttl_cleanup_older_than_days: 7
+    ttl_cleanup_keep_canary_tags: 0
+    ttl_cleanup_older_than_days: 0
+    ttl_cleanup_older_than_minutes: 60
 
   console:
     aliases:
@@ -42,5 +45,6 @@ services:
     cloud_run_service_prefix: canary-console
     platform: linux/amd64
     canary_mode: mode-a
-    ttl_cleanup_keep_canary_tags: 5
-    ttl_cleanup_older_than_days: 7
+    ttl_cleanup_keep_canary_tags: 0
+    ttl_cleanup_older_than_days: 0
+    ttl_cleanup_older_than_minutes: 60
